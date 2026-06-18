@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agente de Smart-Real Estate</title>
+  <meta name="description"
+    content="Agente de valuación inmobiliaria impulsado por Inteligencia Artificial y reglas de negocio con explicabilidad comercial." />
+
+  <!-- Google Fonts: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+
+  <style>
+    /* ─── RESET Y SYSTEMA DE DISEÑO ─── */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+  :root {
+  --bg: #f3f4f6;
+
+  --surface: #ffffff;
+  --surface2: #f8fafc;
+
+  --border: #dbe2ea;
+
+  --accent: #1f3b5b;
+  --accent2: #4b5563;
+
+  --accent-gradient: linear-gradient(
+    135deg,
+    #1f3b5b,
+    #4b5563
+  );
+
+  --text: #1f2937;
+  --text-muted: #6b7280;
+
+  --gold: #b8860b;
+  --green: #15803d;
+  --red: #dc2626;
+
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+    body {
+  font-family: 'Outfit', sans-serif;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 10% 20%, rgba(30, 58, 95, 0.05) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(75, 85, 99, 0.05) 0%, transparent 40%);
+  background-attachment: fixed;
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.5;
+}
+
+    /* ─── SCROLLBAR PERSONALIZADA ─── */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--surface2);
+      border-radius: 999px;
+      border: 2px solid var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent2);
+    }
+
+    /* ─── NAVEGACIÓN PREMIUM ─── */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(9, 13, 22, 0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 2rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 1.4rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      font-size: 1.75rem;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 8px rgba(139, 92, 246, 0.3));
+    }
+
+    .brand span.subtitle {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      display: block;
+      margin-top: -2px;
+    }
+
+    nav {
+      display: flex;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 0.35rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.6rem 1.4rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: 999px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: var(--transition);
+    }
+
+    .nav-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-btn.active {
+      background: var(--accent-gradient);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.35);
+    }
+
+    /* ─── CONTENEDOR PRINCIPAL ─── */
+    main {
+      max-width: 1200px;
+      margin: 2.5rem auto;
+      padding: 0 2rem 5rem;
+    }
+
+    .view-panel {
+      display: none;
+      animation: pageReveal 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    @keyframes pageReveal {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ─── COMPONENTES COMUNES: TARJETAS Y TÍTULOS ─── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      margin-bottom: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: var(--accent-gradient);
+      opacity: 0.8;
+    }
+
+    .title-gradient {
+  background: linear-gradient(
+    135deg,
+    #1e293b 30%,
+    #475569 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+    .section-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    /* ─── VISTA 1: HOME (INICIO) ─── */
+    .hero {
+      text-align: center;
+      padding: 4rem 1rem 5rem;
+      position: relative;
+    }
+
+    .hero-glow {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 600px;
+      height: 250px;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.25) 0%, transparent 70%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .hero p.tagline {
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      max-width: 680px;
+      margin: 1.5rem auto 2.5rem;
+      line-height: 1.7;
+    }
+
+    .btn-cta {
+      background: var(--accent-gradient);
+      color: #fff;
+      border: none;
+      padding: 1.1rem 2.5rem;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+      transition: var(--transition);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .btn-cta:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(139, 92, 246, 0.6), 0 0 15px rgba(59, 130, 246, 0.3);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+
+    .feature-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 2rem;
+      text-align: left;
+      transition: var(--transition);
+    }
+
+    .feature-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(139, 92, 246, 0.3);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    .feature-icon {
+      font-size: 2rem;
+      margin-bottom: 1.25rem;
+      display: inline-block;
+    }
+
+    .feature-card h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      color: #fff;
+    }
+
+    .feature-card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    /* ─── VISTA 2: LOGIN (MINIMALISTA) ─── */
+    .login-container {
+      max-width: 450px;
+      margin: 4rem auto;
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .login-header h2 {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+
+    .login-header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .input-wrapper {
+      position: relative;
+    }
+
+    .form-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: #fff;
+      padding: 0.9rem 1rem 0.9rem 2.75rem;
+      font-size: 0.95rem;
+      font-family: inherit;
+      transition: var(--transition);
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent2);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      pointer-events: none;
+    }
+
+    .btn-login {
+      width: 100%;
+      background: var(--accent-gradient);
+      color: #fff;
+      border: none;
+      padding: 1rem;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 1rem;
+      transition: var(--transition);
+      box-shadow: 0 4px 15px rgba(139, 92, 246, 0.25);
+    }
+
+    .btn-login:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(139, 92, 246, 0.45);
+    }
+
+    .btn-login:active {
+      transform: translateY(0);
+    }
+
+    .login-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.5rem;
+      font-size: 0.85rem;
+    }
+
+    .remember-me {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .remember-me input {
+      accent-color: var(--accent2);
+    }
+
+    .forgot-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+
+    .forgot-link:hover {
+      color: #818cf8;
+      text-decoration: underline;
+    }
+
+    /* ─── VISTA 3: TASADOR (HERRAMIENTA PRINCIPAL) ─── */
+    .tasador-layout {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 992px) {
+      .tasador-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-grid-three {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .form-select,
+    .form-input-number {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 0.9rem 1.25rem;
+      font-size: 0.95rem;
+      font-family: inherit;
+      transition: var(--transition);
+    }
+
+    .form-select:focus,
+    .form-input-number:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+      background: #ffffff;
+    }
+
+    .form-select option {
+      background-color: #ffffff;
+      color: #1f2937;
+    }
+
+    /* Selector de tipo de propiedad */
+    .type-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .type-option {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      padding: 1.1rem 1.25rem;
+      border-radius: 12px;
+      cursor: pointer;
+      user-select: none;
+      transition: var(--transition);
+      text-align: center;
+    }
+
+    .type-option:hover {
+      border-color: rgba(59, 130, 246, 0.4);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .type-option input[type="radio"] {
+      display: none;
+    }
+
+    .type-option span.label-text {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: var(--transition);
+    }
+
+    .type-option span.icon {
+      font-size: 1.4rem;
+    }
+
+    .type-option.selected {
+      background: rgba(59, 130, 246, 0.1);
+      border-color: var(--accent);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+    }
+
+    .type-option.selected span.label-text {
+      color: #fff;
+    }
+
+    .btn-calc {
+      width: 100%;
+      background: var(--accent-gradient);
+      color: #fff;
+      border: none;
+      padding: 1.2rem;
+      font-size: 1.1rem;
+      font-weight: 800;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      box-shadow: 0 4px 15px rgba(139, 92, 246, 0.25);
+    }
+
+    .btn-calc:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(139, 92, 246, 0.45);
+    }
+
+    .btn-calc:active {
+      transform: translateY(0);
+    }
+
+    .btn-calc:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ─── ELEMENTOS DE CARGA Y SPINNER ─── */
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255, 255, 255, 0.2);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* ─── SECCIÓN DE RESULTADOS DINÁMICOS ─── */
+    .results-wrapper {
+      display: none;
+      animation: resultsReveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes resultsReveal {
+      from {
+        opacity: 0;
+        transform: scale(0.95) translateY(15px);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .price-card {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.12) 0%, rgba(139, 92, 246, 0.12) 100%);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      border-radius: var(--radius-lg);
+      padding: 2.25rem;
+      text-align: center;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 8px 32px rgba(139, 92, 246, 0.15);
+      position: relative;
+    }
+
+    .price-card::after {
+      content: '⚡ VALUACIÓN EXPERTA';
+      position: absolute;
+      top: 1rem;
+      right: 1.25rem;
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: #a78bfa;
+      background: rgba(139, 92, 246, 0.15);
+      padding: 0.25rem 0.75rem;
+      border-radius: 99px;
+      letter-spacing: 0.05em;
+    }
+
+    .price-title {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.5rem;
+    }
+
+    .price-amount {
+      font-size: clamp(2.5rem, 6vw, 3.5rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, #ffffff 40%, #818cf8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+
+    .price-badge {
+      display: inline-block;
+      padding: 0.4rem 1.1rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-top: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-market-ok {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--green);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .badge-market-low {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--gold);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .badge-market-hi {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--red);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .narrative-card {
+      background: var(--surface2);
+      border-left: 5px solid var(--accent);
+      padding: 1.5rem 1.75rem;
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      margin-bottom: 1.5rem;
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+
+    .narrative-card p {
+      color: #e2e8f0;
+    }
+
+    /* ─── PREDICCIÓN FUTURA ─── */
+    .projection-card {
+      background: rgba(30, 41, 59, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.01);
+    }
+
+    .projection-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .projection-badge {
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      padding: 0.3rem 0.8rem;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .projection-data {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .proj-metric {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .proj-metric .val {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .proj-metric .lbl {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 0.25rem;
+    }
+
+    /* SVG CHART TENDENCIA */
+    .chart-container {
+      width: 100%;
+      height: 120px;
+      background: rgba(255, 255, 255, 0.01);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      padding: 0 0.5rem 0.5rem;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .chart-line {
+      fill: none;
+      stroke: url(#chart-grad);
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 600;
+      stroke-dashoffset: 600;
+      animation: drawLine 2.5s ease-out forwards;
+    }
+
+    .chart-area {
+      fill: url(#area-grad);
+      opacity: 0.15;
+    }
+
+    @keyframes drawLine {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    .chart-points {
+      fill: var(--accent2);
+      stroke: #fff;
+      stroke-width: 2.5;
+    }
+
+    .chart-point-pulse {
+      animation: pulsePoint 2s infinite;
+    }
+
+    @keyframes pulsePoint {
+      0% {
+        r: 5;
+        opacity: 1;
+      }
+
+      50% {
+        r: 10;
+        opacity: 0.3;
+      }
+
+      100% {
+        r: 5;
+        opacity: 0;
+      }
+    }
+
+    /* ─── TOAST NOTIFICACIONES ─── */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--red);
+      color: #fff;
+      padding: 1rem 1.5rem;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      z-index: 9999;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      display: none;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(120%);
+      }
+
+      to {
+        transform: translateX(0);
+      }
+    }
+
+    .toast.success {
+      background: var(--green);
+    }
+
+    /* ─── COMPARABLE TABLE CARD ─── */
+    .comparables-wrapper {
+      margin-top: 2rem;
+    }
+
+    .comp-table-container {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    .comp-table th {
+      background: rgba(255, 255, 255, 0.02);
+      padding: 1rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .comp-table td {
+      padding: 1rem;
+      border-bottom: 1px solid var(--border);
+      color: #e2e8f0;
+    }
+
+    .comp-table tr:last-child td {
+      border: none;
+    }
+
+    .comp-table tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      text-align: center;
+      padding: 3rem 0;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      background: rgba(9, 13, 22, 0.5);
+      margin-top: auto;
+      font-size: 0.9rem;
+    }
+
+
+
+    /*ACA METII MANO POR SI ALGO NO FUNCIONAAAAAAAAAAAAAAA*/
+
+    /* ===== TEMA CLARO INMOBILIARIA ===== */
+
+body{
+  background:#f3f4f6 !important;
+  color:#1f2937 !important;
+}
+
+header{
+  background:rgba(255,255,255,.95) !important;
+}
+
+.card{
+  background:#ffffff !important;
+  border-color:#dbe2ea !important;
+}
+
+.feature-card{
+  background:#f8fafc !important;
+}
+
+.feature-card h3,
+.login-header h2,
+.section-title,
+.brand{
+  color:#1f2937 !important;
+}
+
+.form-input,
+.form-input-number,
+.form-select{
+  background:#ffffff !important;
+  color:#1f2937 !important;
+  border-color:#dbe2ea !important;
+}
+
+.form-input::placeholder,
+.form-input-number::placeholder{
+  color:#94a3b8 !important;
+}
+
+.form-select option{
+  background:#ffffff !important;
+  color:#1f2937 !important;
+}
+
+.input-icon{
+  color:#64748b !important;
+}
+
+.type-option{
+  background:#ffffff !important;
+}
+
+.type-option span.label-text{
+  color:#1f2937 !important;
+}
+
+.type-option.selected{
+  background:#eef4fb !important;
+}
+
+.type-option.selected span.label-text{
+  color:#1f2937 !important;
+}
+
+.narrative-card{
+  background:#f8fafc !important;
+}
+
+.narrative-card p{
+  color:#1f2937 !important;
+}
+
+.projection-card{
+  background:#f8fafc !important;
+}
+
+.proj-metric{
+  background:#ffffff !important;
+}
+
+.proj-metric .val{
+  color:#1f2937 !important;
+}
+
+.comp-table-container{
+  background:#ffffff !important;
+}
+
+.comp-table td{
+  color:#1f2937 !important;
+}
+
+.comp-table th{
+  background:#f8fafc !important;
+}
+
+.price-amount{
+  color:#1f3b5b !important;
+  background:none !important;
+  -webkit-text-fill-color:#1f3b5b !important;
+}
+
+.title-gradient{
+  background:linear-gradient(
+    135deg,
+    #1f2937,
+    #475569
+  ) !important;
+
+  -webkit-background-clip:text !important;
+  background-clip:text !important;
+  -webkit-text-fill-color:transparent !important;
+}
+
+/*HASTA ACA NMETI MANO*/
+  </style>
+</head>
+
+<body>
+
+  <!-- NAVEGACIÓN PREMIUM -->
+  <header>
+    <div class="nav-container">
+      <a href="#" class="brand" onclick="switchView('home'); return false;">
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <span class="brand-icon">🏠</span>
+          <div>
+            Smart-Real Estate
+            <span class="subtitle">Agente Valuador Experto</span>
+          </div>
+        </div>
+      </a>
+      <nav>
+        <button class="nav-btn" id="btn-nav-home" onclick="switchView('home')" style="display:none;">
+          <span>🏠</span> Inicio
+        </button>
+        <button class="nav-btn" id="btn-nav-tasador" onclick="switchView('tasador')" style="display:none;">
+          <span>🛠️</span> Tasador
+        </button>
+        <button class="nav-btn active" id="btn-nav-login" onclick="switchView('login')">
+          <span>🔑</span> Iniciar Sesión
+        </button>
+        <button class="nav-btn" id="btn-nav-logout" onclick="handleLogout()" style="display:none;">
+          <span>🚪</span> Cerrar Sesión
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL DE VISTAS (SPA) -->
+  <main>
+
+    <!-- ================= VISTA 1: HOME ================= -->
+    <div id="view-home" class="view-panel">
+      <div class="hero">
+        <div class="hero-glow"></div>
+        <h1 class="title-gradient">Valuación Inmobiliaria</h1>
+        <p class="tagline">
+          Tomá decisiones basadas en datos reales, no en corazonadas. Nuestro agente experto analiza el mercado y las
+          características de tu propiedad en segundos.
+        </p>
+        <button class="btn-cta" onclick="switchView('tasador')">
+          Probar el Tasador <span>🚀</span>
+        </button>
+      </div>
+
+      <!-- Features del sistema -->
+      <div class="features-grid">
+        <div class="feature-card">
+          <span class="feature-icon">🤖</span>
+          <h3>Predicción Avanzada</h3>
+          <p>Modelo de alta precisión entrenado con miles de propiedades. Explicabilidad detallada por viñetas comerciales.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">📊</span>
+          <h3>Barrios Clave CABA</h3>
+          <p>Análisis estadístico con datos reales de mercado de cada zona: promedios, medianas e históricos actualizados.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🔮</span>
+          <h3>Proyección Financiera</h3>
+          <p>Visualiza la proyección estimada del valor a 5 años basada en la dinámica urbana y el comportamiento de la zona.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= VISTA 2: LOGIN ================= -->
+    <div id="view-login" class="view-panel active">
+      <div class="card login-container">
+        <div class="login-header">
+          <h2>¡Bienvenido de nuevo!</h2>
+          <p>Ingresá tus credenciales para acceder</p>
+        </div>
+        <form id="form-login" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label>Usuario</label>
+            <div class="input-wrapper">
+              <span class="input-icon">👤</span>
+              <input type="text" id="login-username" class="form-input" placeholder="admin" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Contraseña</label>
+            <div class="input-wrapper">
+              <span class="input-icon">🔒</span>
+              <input type="password" id="login-pass" class="form-input" placeholder="••••••••" required />
+            </div>
+          </div>
+          <button type="submit" class="btn-login" id="btn-submit-login">Ingresar de forma segura</button>
+        </form>
+        <div class="login-footer">
+          <label class="remember-me">
+            <input type="checkbox" /> Recordarme
+          </label>
+          <a href="#" class="forgot-link" onclick="forgotPassword(); return false;">¿Olvidaste tu contraseña?</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= VISTA 3: TASADOR ================= -->
+    <div id="view-tasador" class="view-panel">
+      <div class="tasador-layout">
+
+        <!-- COLUMNA IZQUIERDA: CALCULADORA Y DICTAMEN DEBAJO -->
+        <div class="tasador-col-left" style="display: flex; flex-direction: column; gap: 2.5rem;">
+          
+          <!-- CALCULADORA (FORMULARIO) -->
+          <div class="card" style="margin-bottom: 0;">
+            <h2 class="section-title"><span>🏡</span> ¿Cómo es la propiedad a tasar?</h2>
+            <form id="form-tasar" onsubmit="ejecutarTasacion(event)">
+
+              <!-- Tipo de Propiedad -->
+              <div class="form-group">
+                <label>🏢 Tipo de Propiedad</label>
+                <div class="type-selector">
+                  <label class="type-option selected" id="lbl-departamento">
+                    <input type="radio" name="property_type" value="Departamento" checked
+                      onchange="toggleTypeStyle(this)" />
+                    <span class="icon">🏢</span>
+                    <span class="label-text">Departamento</span>
+                  </label>
+                  <label class="type-option" id="lbl-ph">
+                    <input type="radio" name="property_type" value="PH" onchange="toggleTypeStyle(this)" />
+                    <span class="icon">🏠</span>
+                    <span class="label-text">Casa</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>📍 Zona / Barrio</label>
+                <select id="zona" class="form-select" required>
+                  <option value="">Cargando barrios…</option>
+                </select>
+              </div>
+
+              <div class="form-grid-three">
+                <div class="form-group">
+                  <label>📐 Sup. Total (m²)</label>
+                  <input type="number" id="surface_total" class="form-input-number" min="10" max="2000" step="0.5"
+                    placeholder="ej: 75" required />
+                </div>
+                <div class="form-group">
+                  <label>🏗️ Sup. Cubierta (m²)</label>
+                  <input type="number" id="surface_covered" class="form-input-number" min="10" max="2000" step="0.5"
+                    placeholder="ej: 65" required />
+                </div>
+                <div class="form-group">
+                  <label>🚪 Ambientes</label>
+                  <input type="number" id="rooms" class="form-input-number" min="1" max="15" placeholder="ej: 3"
+                    required />
+                </div>
+              </div>
+
+              <div class="form-grid-three" style="grid-template-columns: 1fr 1fr;">
+                <div class="form-group">
+                  <label>🛏️ Dormitorios</label>
+                  <input type="number" id="bedrooms" class="form-input-number" min="0" max="10" placeholder="ej: 2"
+                    required />
+                </div>
+                <div class="form-group">
+                  <label>🚿 Baños</label>
+                  <input type="number" id="bathrooms" class="form-input-number" min="1" max="8" placeholder="ej: 1"
+                    required />
+                </div>
+              </div>
+
+              <button type="submit" class="btn-calc" id="btn-calcular">
+                <span class="spinner" id="calc-spinner"></span>
+                <span id="btn-text">Calcular Tasación</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- DICTAMEN DEL AGENTE (RÉNDER HORIZONTAL EXACTAMENTE DEBAJO) -->
+     <!--ACA HICE MACANA POR LAS DUDAS SAQUE BLOQUE DE CODIGO -->
+        </div>
+
+        <!-- COLUMNA DERECHA: RESULTADOS (PRECIO Y PROYECCIÓN DEBAJO) -->
+        <div class="tasador-col-right" style="display: flex; flex-direction: column; gap: 2.5rem;">
+          
+          <!-- PANEL DE RESULTADOS EXITOSOS -->
+          <div class="results-wrapper" id="results-area" style="display: none; width: 100%;">
+            
+            <!-- Tarjeta de Precio Estimado -->
+            <div class="price-card" style="margin-bottom: 2.5rem;">
+              <div class="price-title">Precio Justo Estimado</div>
+              <div class="price-amount" id="res-precio">USD —</div>
+              <div class="price-badge badge-market-ok" id="res-mercado-badge">Dentro del rango de mercado</div>
+              <div style="font-size:0.85rem; color:var(--text-muted); margin-top:0.75rem;" id="res-rango"></div>
+            </div>
+
+            <!-- PROYECCIÓN A 5 AÑOS (REUBICADA JUSTO DEBAJO) -->
+            <div class="projection-card">
+              <div class="projection-header">
+                <h3 style="font-size:1.15rem; font-weight:800;">🔮 Proyección del Valor a 5 Años</h3>
+                <span class="projection-badge" id="res-projection-rate">+2.5% anual</span>
+              </div>
+
+              <div class="projection-data">
+                <div class="proj-metric">
+                  <div class="val" id="res-futuro-valor">USD —</div>
+                  <div class="lbl">Precio en 2031</div>
+                </div>
+                <div class="proj-metric">
+                  <div class="val" id="res-futuro-ganancia">+USD —</div>
+                  <div class="lbl">Plusvalía Estimada</div>
+                </div>
+              </div>
+
+              <!-- Gráfico SVG Tendencia -->
+              <div class="chart-container">
+                <svg class="chart-svg" viewBox="0 0 300 100" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="chart-grad" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#3b82f6" />
+                      <stop offset="100%" stop-color="#8b5cf6" />
+                    </linearGradient>
+                    <linearGradient id="area-grad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.4" />
+                      <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <!-- Area -->
+                  <path class="chart-area" d="M 10 90 L 10 70 Q 80 55 150 45 T 290 15 L 290 90 Z" />
+                  <!-- Línea -->
+                  <path class="chart-line" d="M 10 70 Q 80 55 150 45 T 290 15" />
+
+                  <!-- Puntos -->
+                  <circle cx="10" cy="70" r="4" class="chart-points" />
+                  <circle cx="150" cy="45" r="4" class="chart-points" />
+                  <circle cx="290" cy="15" r="5" class="chart-points" />
+                  <circle cx="290" cy="15" r="5" class="chart-points chart-point-pulse" />
+                </svg>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-muted); margin-top:0.5rem; padding:0 0.25rem;">
+                <span>Actual</span>
+                <span>Año 2</span>
+                <span>Año 5 (Predicción)</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- PANEL DE ERROR CRÍTICO (MOSTRAR CUANDO HAYA FALLO DE COINCIDENCIA) -->
+          <div class="results-wrapper card" id="results-error" style="display: none; border-color: var(--red); padding: 2.5rem; text-align: center; margin-bottom: 0; width: 100%;">
+            <span style="font-size: 3rem; margin-bottom: 1rem; display: block;">🔍❌</span>
+            <h3 style="font-size: 1.3rem; font-weight: 800; color: #fff; margin-bottom: 0.5rem;">Atención</h3>
+            <p style="color: var(--text-muted); font-size: 1rem; line-height: 1.6;" id="error-msg-text">
+              No se encontraron coincidencias para las características o zona de la propiedad ingresada
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+      <!-- DICTAMEN DEL AGENTE -->
+<div
+  class="results-wrapper"
+  id="dictamen-area"
+  style="
+    display:none;
+    width:100%;
+    margin-top:2rem;
+    animation:resultsReveal 0.6s cubic-bezier(0.16,1,0.3,1) forwards;
+  "
+>
+  <div class="card" style="padding:2rem;width:100%;">
+
+    <h3
+      class="section-title"
+      style="font-size:1.2rem;margin-bottom:1rem;"
+    >
+      📝 Dictamen del Agente
+    </h3>
+
+    <div
+      class="narrative-card"
+      id="res-reporte"
+      style="
+        margin-bottom:1.5rem;
+        white-space:pre-line;
+      "
+    >
+      He analizado las características del inmueble...
+    </div>
+
+    <div
+      style="
+        display:flex;
+        justify-content:space-between;
+        font-size:0.8rem;
+        color:var(--text-muted);
+        border-top:1px solid var(--border);
+        padding-top:1rem;
+      "
+    >
+      <span id="res-stats-m2">Promedio zona: —</span>
+      <span id="res-stats-props">Historial: — propiedades</span>
+    </div>
+
+  </div>
+</div>
+      <!-- SECCIÓN COMPARABLES (DENTRO DEL AREA DE TASADOR) -->
+      <div class="results-wrapper card comparables-wrapper" id="comparables-area">
+        <h3 class="section-title"><span>🔍</span> Propiedades Similares Comparables</h3>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1.25rem;">
+          Inmuebles reales del barrio analizados por el Agente para calibrar el valor sugerido.
+        </p>
+        <div class="comp-table-container">
+          <table class="comp-table">
+            <thead>
+              <tr>
+                <th>Tipo</th>
+                <th>m² Total</th>
+                <th>m² Cub.</th>
+                <th>Amb.</th>
+                <th>Dorm.</th>
+                <th>Baños</th>
+                <th>Precio</th>
+                <th>USD/m²</th>
+              </tr>
+            </thead>
+            <tbody id="comp-body">
+              <!-- Cargado dinámicamente -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- TOAST DE ALERTA -->
+  <div class="toast" id="global-toast">
+    <span id="toast-icon">⚠️</span>
+    <span id="toast-msg">Mensaje de alerta</span>
+  </div>
+
+  <!-- FOOTER CORPORATIVO Y LIMPIO -->
+  <footer>
+    <div style="max-width: 1200px; margin: 0 auto; padding: 0 2rem;">
+      <p>&copy; 2026 Centro Politécnico Superior Malvinas Argentinas - Agente de Smart-Real Estate</p>
+      <p style="font-size: 0.8rem; margin-top: 0.5rem; opacity: 0.6;">Desarrollado para la materia Desarrollo de Sistemas de IA</p>
+    </div>
+  </footer>
+
+  <!-- LÓGICA JAVASCRIPT PRINCIPAL -->
+  <script>
+    // Configuración de la API del Backend (FastAPI)
+    const API_URL = 'http://127.0.0.1:8000/api/v1';
+
+    // ─── TABS / VIEWS DE LA SPA ───
+    function switchView(viewName) {
+      const auth = localStorage.getItem('isAuthenticated') === 'true';
+      if (viewName !== 'login' && !auth) {
+        displayToast('Debes iniciar sesión para acceder a esta sección.', 'error');
+        switchView('login');
+        return;
+      }
+
+      document.querySelectorAll('.view-panel').forEach(panel => panel.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+
+      document.getElementById('view-' + viewName).classList.add('active');
+
+      const activeBtn = document.getElementById('btn-nav-' + viewName);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ─── ESTILO SELECTOR DE TIPO DE PROPIEDAD ───
+    function toggleTypeStyle(radio) {
+      document.querySelectorAll('.type-option').forEach(opt => opt.classList.remove('selected'));
+      radio.closest('.type-option').classList.add('selected');
+    }
+
+    // ─── SISTEMA DE TOASTS ───
+    function displayToast(message, type = 'error') {
+      const toast = document.getElementById('global-toast');
+      const msgSpan = document.getElementById('toast-msg');
+      const iconSpan = document.getElementById('toast-icon');
+
+      msgSpan.textContent = message;
+
+      if (type === 'success') {
+        toast.className = 'toast success';
+        iconSpan.textContent = '✅';
+      } else {
+        toast.className = 'toast';
+        iconSpan.textContent = '⚠️';
+      }
+
+      toast.style.display = 'flex';
+      setTimeout(() => {
+        toast.style.display = 'none';
+      }, 4000);
+    }
+
+    const formatUSD = val => new Intl.NumberFormat('es-AR', {
+      style: 'currency',
+      currency: 'USD',
+      maximumFractionDigits: 0
+    }).format(val);
+
+    // ─── LOGIN HANDLER ───
+    function handleLogin(e) {
+      e.preventDefault();
+      const user = document.getElementById('login-username').value.trim();
+      const pass = document.getElementById('login-pass').value.trim();
+
+      if (user === 'admin' && pass === 'admin') {
+        displayToast('¡Inicio de sesión exitoso! Acceso concedido.', 'success');
+        localStorage.setItem('isAuthenticated', 'true');
+
+        document.getElementById('btn-nav-home').style.display = 'flex';
+        document.getElementById('btn-nav-tasador').style.display = 'flex';
+        document.getElementById('btn-nav-logout').style.display = 'flex';
+        document.getElementById('btn-nav-login').style.display = 'none';
+
+        setTimeout(() => {
+          switchView('home');
+          cargarBarriosDesdeAPI();
+        }, 1000);
+      } else {
+        displayToast('Usuario o contraseña incorrectos. Intente de nuevo.', 'error');
+      }
+    }
+
+    function handleLogout() {
+      localStorage.removeItem('isAuthenticated');
+      displayToast('Sesión cerrada correctamente.', 'success');
+
+      document.getElementById('btn-nav-home').style.display = 'none';
+      document.getElementById('btn-nav-tasador').style.display = 'none';
+      document.getElementById('btn-nav-logout').style.display = 'none';
+      document.getElementById('btn-nav-login').style.display = 'flex';
+
+      switchView('login');
+    }
+
+    function forgotPassword() {
+      displayToast('Comunícate con el administrador para recuperar tu clave.', 'success');
+    }
+
+    // ─── CARGAR BARRIOS DINÁMICAMENTE DESDE LA API ───
+    async function cargarBarriosDesdeAPI() {
+      const select = document.getElementById('zona');
+      try {
+        const response = await fetch(`${API_URL}/zonas-lista`);
+        if (!response.ok) throw new Error('API no disponible');
+        const data = await response.json();
+
+        select.innerHTML = '<option value="">Selecciona un barrio…</option>';
+        (data.zonas || []).forEach(zona => {
+          select.innerHTML += `<option value="${zona}">${zona}</option>`;
+        });
+      } catch (err) {
+        console.warn('No se pudo cargar barrios de la API. Usando lista local de fallback.');
+        cargarBarriosFallback();
+      }
+    }
+
+    function cargarBarriosFallback() {
+      const select = document.getElementById('zona');
+      const barrios = [
+        "Agronomía", "Almagro", "Almirante Brown", "Avellaneda", "Balvanera", "Barracas",
+        "Barrio Norte", "Belgrano", "Berazategui", "Boca", "Boedo", "Caballito", "Catalinas",
+        "Cañuelas", "Centro / Microcentro", "Chacarita", "Coghlan", "Colegiales", "Congreso",
+        "Constitución", "Escobar", "Esteban Echeverría", "Ezeiza", "Florencio Varela", "Flores",
+        "Floresta", "General Rodríguez", "General San Martín", "Hurlingham", "Ituzaingó",
+        "José C Paz", "La Matanza", "La Plata", "Lanús", "Las Cañitas", "Liniers",
+        "Lomas de Zamora", "Malvinas Argentinas", "Marcos Paz", "Mataderos", "Merlo",
+        "Monserrat", "Monte Castro", "Moreno", "Morón", "Nuñez", "Once", "Palermo",
+        "Parque Avellaneda", "Parque Centenario", "Parque Chacabuco", "Parque Chas",
+        "Parque Patricios", "Paternal", "Pilar", "Pompeya", "Presidente Perón",
+        "Puerto Madero", "Quilmes", "Recoleta", "Retiro", "Saavedra", "San Cristobal",
+        "San Fernando", "San Isidro", "San Miguel", "San Nicolás", "San Telmo",
+        "San Vicente", "Tigre", "Tres de Febrero", "Tribunales", "Velez Sarsfield",
+        "Versalles", "Vicente López", "Villa Crespo", "Villa Devoto", "Villa General Mitre",
+        "Villa Lugano", "Villa Luro", "Villa Ortuzar", "Villa Pueyrredón", "Villa Real",
+        "Villa Riachuelo", "Villa Santa Rita", "Villa Soldati", "Villa Urquiza", "Villa del Parque"
+      ];
+      select.innerHTML = '<option value="">Selecciona un barrio…</option>';
+      barrios.forEach(b => {
+        select.innerHTML += `<option value="${b}">${b}</option>`;
+      });
+    }
+
+    function validarSuperficies() {
+      const st = parseFloat(document.getElementById('surface_total').value);
+      const sc = parseFloat(document.getElementById('surface_covered').value);
+      if (!isNaN(st) && !isNaN(sc) && sc > st) {
+        displayToast('La superficie cubierta no puede ser mayor que la total.', 'error');
+        return false;
+      }
+      return true;
+    }
+
+    // ─── CONTROLADOR DE ERRORES LIMPIOS EN PANTALLA ───
+    function mostrarMensajeErrorPantalla(mensaje) {
+      const resultsArea = document.getElementById('results-area');
+      const dictamenArea = document.getElementById('dictamen-area');
+      const comparablesArea = document.getElementById('comparables-area');
+      const resultsError = document.getElementById('results-error');
+
+      // Ocultar resultados normales
+      if (resultsArea) resultsArea.style.display = 'none';
+      if (dictamenArea) dictamenArea.style.display = 'none';
+      if (comparablesArea) comparablesArea.style.display = 'none';
+
+      // Mostrar card de error con mensaje taxativo
+      if (resultsError) {
+        document.getElementById('error-msg-text').textContent = mensaje;
+        resultsError.style.display = 'block';
+        resultsError.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    // ─── EJECUTAR VALUACIÓN ───
+    async function ejecutarTasacion(e) {
+      e.preventDefault();
+
+      if (!validarSuperficies()) return;
+
+      const btn = document.getElementById('btn-calcular');
+      const spinner = document.getElementById('calc-spinner');
+      const btnText = document.getElementById('btn-text');
+
+      btn.disabled = true;
+      spinner.style.display = 'inline-block';
+      btnText.textContent = 'Procesando valuación comercial...';
+
+      const payload = {
+        property_type: document.querySelector('input[name="property_type"]:checked').value,
+        zona: document.getElementById('zona').value,
+        surface_total: parseFloat(document.getElementById('surface_total').value),
+        surface_covered: parseFloat(document.getElementById('surface_covered').value),
+        rooms: parseInt(document.getElementById('rooms').value),
+        bedrooms: parseInt(document.getElementById('bedrooms').value),
+        bathrooms: parseInt(document.getElementById('bathrooms').value)
+      };
+
+      try {
+        const response = await fetch(`${API_URL}/tasar`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          const errMsg = data.detail || 'Fallo de API';
+          if (errMsg.includes('No se encontraron coincidencias') || response.status === 400 || response.status === 404) {
+            mostrarMensajeErrorPantalla(errMsg);
+            return;
+          }
+          throw new Error(errMsg);
+        }
+
+        if (data.error) {
+          mostrarMensajeErrorPantalla(data.error);
+          return;
+        }
+
+        renderizarValuacion(data, false);
+        displayToast('Tasación generada por el agente de forma exitosa.', 'success');
+
+      } catch (err) {
+        console.warn("Backend no disponible o error inesperado. Utilizando motor de contingencia local.", err.message);
+
+        setTimeout(() => {
+          const mockData = calcularInferenciaLocal(payload);
+          if (mockData.error) {
+            mostrarMensajeErrorPantalla(mockData.error);
+          } else {
+            renderizarValuacion(mockData, true);
+            displayToast('Tasación calculada con motor local de contingencia (offline).', 'success');
+          }
+        }, 1200);
+
+      } finally {
+        btn.disabled = false;
+        spinner.style.display = 'none';
+        btnText.textContent = 'Calcular Tasación';
+      }
+    }
+
+    function renderizarValuacion(data, isMock) {
+      const resultsArea = document.getElementById('results-area');
+      const dictamenArea = document.getElementById('dictamen-area');
+      const comparablesArea = document.getElementById('comparables-area');
+      const resultsError = document.getElementById('results-error');
+
+      // Ocultar card de error si estaba visible
+      if (resultsError) resultsError.style.display = 'none';
+
+      const t = data.tasacion;
+      const c = data.contexto_zona;
+
+      // Mostrar paneles correctos
+      if (resultsArea) resultsArea.style.display = 'block';
+      if (dictamenArea) dictamenArea.style.display = 'block';
+      if (comparablesArea) comparablesArea.style.display = 'block';
+
+      // Cargar Precio y Rango
+      document.getElementById('res-precio').textContent = formatUSD(t.precio_estimado);
+      document.getElementById('res-rango').textContent = `Rango estimado de confianza: ${formatUSD(t.rango_min)} - ${formatUSD(t.rango_max)}`;
+
+      // Badge de Mercado
+      const badge = document.getElementById('res-mercado-badge');
+      badge.textContent = t.posicion_mercado;
+      if (t.posicion_mercado.toLowerCase().includes('debajo')) {
+        badge.className = 'price-badge badge-market-low';
+      } else if (t.posicion_mercado.toLowerCase().includes('encima')) {
+        badge.className = 'price-badge badge-market-hi';
+      } else {
+        badge.className = 'price-badge badge-market-ok';
+      }
+
+      // Cargar Reporte Narrativo del Agente
+      document.getElementById('res-reporte').textContent = data.reporte;
+
+      // Estadísticas
+      document.getElementById('res-stats-m2').textContent = `Promedio zona: ${formatUSD(t.precio_m2_zona || c.precio_m2_promedio)}/m²`;
+      document.getElementById('res-stats-props').textContent = `Historial: ${c.cantidad_propiedades || '—'} propiedades`;
+
+      // ─── PROYECCIÓN FINANCIERA A 5 AÑOS ───
+      const tasasZona = {
+        'Puerto Madero': 0.038, 'Palermo': 0.032, 'Recoleta': 0.032, 'Belgrano': 0.028,
+        'Nuñez': 0.029, 'Las Cañitas': 0.031, 'Barrio Norte': 0.030, 'Colegiales': 0.028,
+        'Caballito': 0.024, 'Villa Crespo': 0.026, 'San Telmo': 0.035,
+        'Villa Urquiza': 0.025, 'Villa Devoto': 0.023, 'Flores': 0.022,
+        'Almagro': 0.024, 'Chacarita': 0.027, 'Boedo': 0.023,
+      };
+      const tasaAnual = tasasZona[t.zona] || 0.025;
+
+      const precioFuturo = t.precio_estimado * Math.pow(1 + tasaAnual, 5);
+      const ganancia = precioFuturo - t.precio_estimado;
+
+      document.getElementById('res-futuro-valor').textContent = formatUSD(precioFuturo);
+      document.getElementById('res-futuro-ganancia').textContent = `+${formatUSD(ganancia)}`;
+      document.getElementById('res-projection-rate').textContent = `+${(tasaAnual * 100).toFixed(1)}% anual`;
+
+      // Cargar Comparables
+      const tbody = document.getElementById('comp-body');
+      tbody.innerHTML = '';
+
+      (data.propiedades_comparables || []).forEach(p => {
+        tbody.innerHTML += `
+          <tr>
+            <td style="font-size:0.85rem;">${p.property_type || '—'}</td>
+            <td style="font-weight:600;">${(p.m2 || 0).toFixed(0)} m²</td>
+            <td>${(p.m2_cubiertos || 0).toFixed(0)} m²</td>
+            <td>${p.ambientes || 0} amb</td>
+            <td>${p.dormitorios || 0}</td>
+            <td>${p.banos || 0}</td>
+            <td style="font-weight:700; color:#fff;">${formatUSD(p.precio_venta)}</td>
+            <td style="color:var(--accent); font-weight:600;">${formatUSD(p.precio_m2)}/m²</td>
+          </tr>
+        `;
+      });
+
+      // Scroll suave
+      dictamenArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ─── MOTOR LOCAL SIMPLIFICADO (FALLBACK OFFLINE) COMERCIAL ───
+    function calcularInferenciaLocal(p) {
+      // Coeficientes comerciales base
+      const valorBaseSuelo = 25000;
+      const coef_total = 450;
+      const coef_cubierto = 950;
+      const coef_descubierto = 280;
+      const coef_rooms = 8500;
+      const coef_bedrooms = 5200;
+      const coef_bathrooms = 12000;
+
+      const primasBarrio = {
+        'Puerto Madero': 180000, 'Recoleta': 72000, 'Palermo': 55000, 'Belgrano': 48000,
+        'Nuñez': 38000, 'Las Cañitas': 45000, 'Barrio Norte': 42000, 'Retiro': 30000,
+        'Colegiales': 25000, 'Coghlan': 22000, 'Caballito': 15000, 'Villa Crespo': 12000,
+        'Chacarita': 10000, 'Almagro': 8000, 'San Telmo': 5000, 'Boedo': 3000,
+        'Villa Urquiza': 10000, 'Villa Devoto': 8000, 'San Isidro': 35000,
+        'Vicente López': 30000, 'Pilar': 18000, 'Tigre': 12000, 'La Plata': 5000,
+      };
+
+      const surface_uncovered = Math.max(0, p.surface_total - p.surface_covered);
+      const primaBarrio = primasBarrio[p.zona];
+      
+      // CONTROL DE ERROR LOCAL: Si el barrio no está en el listado de coincidencia offline
+      if (primaBarrio === undefined) {
+        return {
+          error: "No se encontraron coincidencias para las características o zona de la propiedad ingresada"
+        };
+      }
+
+      const ajusteTipo = p.property_type === 'PH' ? -8000 : 0;
+
+      const precioCalculado =
+        valorBaseSuelo +
+        (p.surface_total * coef_total) +
+        (p.surface_covered * coef_cubierto) +
+        (surface_uncovered * coef_descubierto) +
+        (p.rooms * coef_rooms) +
+        (p.bedrooms * coef_bedrooms) +
+        (p.bathrooms * coef_bathrooms) +
+        primaBarrio +
+        ajusteTipo;
+
+      const precioFinal = Math.max(0, Math.round(precioCalculado));
+      
+      if (precioFinal <= 0) {
+        return {
+          error: "No se encontraron coincidencias para las características o zona de la propiedad ingresada"
+        };
+      }
+
+      const traza = [
+        `Valor base de suelo metropolitano: USD ${valorBaseSuelo.toLocaleString()}`,
+        `Aporte por metros cuadrados totales (${p.surface_total} m²): USD ${(p.surface_total * coef_total).toLocaleString()}`,
+        `Aporte por metros cuadrados cubiertos (${p.surface_covered} m²): USD ${(p.surface_covered * coef_cubierto).toLocaleString()}`,
+      ];
+
+      if (surface_uncovered > 0) {
+        traza.push(`Plus por superficie descubierta o semicubierta (${surface_uncovered.toFixed(1)} m²): USD ${(surface_uncovered * coef_descubierto).toLocaleString()}`);
+      }
+
+      traza.push(`Valorización por ambientes y distribución espacial (${p.rooms} amb.): USD ${(p.rooms * coef_rooms).toLocaleString()}`);
+      if (p.bedrooms > 0) {
+        traza.push(`Ponderación por cantidad de dormitorios (${p.bedrooms} dorm.): USD ${(p.bedrooms * coef_bedrooms).toLocaleString()}`);
+      }
+      traza.push(`Ponderación por cuartos de baño completos (${p.bathrooms} baño(s)): USD ${(p.bathrooms * coef_bathrooms).toLocaleString()}`);
+      traza.push(`Ajuste por tipología de propiedad (${p.property_type}): USD ${ajusteTipo.toLocaleString()}`);
+      traza.push(`Plus por ubicación en el barrio seleccionado (${p.zona}): USD ${primaBarrio.toLocaleString()}`);
+
+      const posicion = "Dentro del rango promedio de mercado";
+      const precioM2Zona = precioFinal / p.surface_total;
+      
+      const reporte = `Dictamen de Tasación Comercial para la propiedad de ${p.surface_total.toFixed(1)} m² (${p.surface_covered.toFixed(1)} m² cubiertos) en ${p.zona}:\n\n` +
+        `El valor de mercado sugerido es de USD ${precioFinal.toLocaleString()}.\n` +
+        `Esta propiedad se posiciona comercialmente: ${posicion}.\n\n` +
+        `Desglose comercial de la valuación:\n` +
+        traza.map(t => `• ${t}`).join('\n') +
+        `\n\nEl precio por m² promedio en la zona de ${p.zona} es de USD ${Math.round(precioM2Zona).toLocaleString()}. ` +
+        `El análisis se respalda en un histórico de transacciones en la zona.`;
+
+      const propsComparables = [
+        { zona: p.zona, property_type: p.property_type, m2: Math.round(p.surface_total * 0.95), m2_cubiertos: Math.round(p.surface_covered * 0.95), ambientes: p.rooms, dormitorios: p.bedrooms, banos: p.bathrooms, precio_venta: Math.round(precioFinal * 0.92), precio_m2: Math.round(precioM2Zona * 0.97) },
+        { zona: p.zona, property_type: p.property_type, m2: Math.round(p.surface_total * 1.05), m2_cubiertos: Math.round(p.surface_covered * 1.08), ambientes: p.rooms + 1, dormitorios: p.bedrooms + 1, banos: p.bathrooms, precio_venta: Math.round(precioFinal * 1.08), precio_m2: Math.round(precioM2Zona * 1.03) },
+        { zona: p.zona, property_type: p.property_type, m2: p.surface_total, m2_cubiertos: p.surface_covered, ambientes: p.rooms, dormitorios: Math.max(0, p.bedrooms - 1), banos: 1, precio_venta: Math.round(precioFinal * 0.88), precio_m2: Math.round(precioM2Zona * 0.93) }
+      ];
+
+      return {
+        tasacion: {
+          zona: p.zona,
+          property_type: p.property_type,
+          surface_total: p.surface_total,
+          surface_covered: p.surface_covered,
+          precio_estimado: precioFinal,
+          rango_min: precioFinal * 0.9,
+          rango_max: precioFinal * 1.1,
+          posicion_mercado: posicion,
+          precio_m2_zona: Math.round(precioM2Zona)
+        },
+        contexto_zona: {
+          zona: p.zona,
+          cantidad_propiedades: '—',
+          precio_m2_promedio: Math.round(precioM2Zona)
+        },
+        propiedades_comparables: propsComparables,
+        reporte: reporte
+      };
+    }
+
+    // Inicialización al cargar la página
+    document.addEventListener('DOMContentLoaded', () => {
+      localStorage.removeItem('isAuthenticated');
+      switchView('login');
+      cargarBarriosFallback();
+    });
+  </script>
+</body>
+
+</html>

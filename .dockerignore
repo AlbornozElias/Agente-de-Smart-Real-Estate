@@ -1,0 +1,34 @@
+# ─── .dockerignore ──────────────────────────────────────────────────────────
+# Este archivo indica a Docker qué archivos y carpetas locales debe ignorar
+# al construir la imagen. Esto evita inflar la imagen y acelera la compilación.
+
+# Entornos virtuales locales (nunca deben ir dentro del contenedor)
+.venv/
+venv/
+env/
+ENV/
+
+# Caché de Python y archivos compilados
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Control de versiones y configuración de Git
+.git/
+.gitignore
+
+# Configuración e imágenes de Docker (el contenedor no las necesita adentro)
+docker-compose.yml
+.dockerignore
+
+# Archivos temporales del sistema operativo
+.DS_Store
+Thumbs.db
+
+# Documentación local que no es necesaria para la ejecución
+*.md
+project_summary.md
+resumen_proyecto.md

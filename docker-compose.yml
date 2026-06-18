@@ -1,0 +1,44 @@
+# ─── Definición de los Servicios (Contenedores) ───────────────────────────────
+services:
+  # Definimos el servicio para nuestra aplicación web (Backend + Frontend acoplados)
+  web:
+    # ─── Construcción de la Imagen ────────────────────────────────────────────
+    # Indica a Docker Compose que debe construir la imagen usando el contexto actual
+    # (el directorio raíz '.') y buscar el archivo 'Dockerfile'.
+    build:
+      context: .
+      dockerfile: Dockerfile
+    
+    # Asigna un nombre amigable al contenedor para identificarlo fácilmente en Docker Desktop.
+    container_name: agente-smart-realestate-app
+
+    # ─── Mapeo de Puertos ─────────────────────────────────────────────────────
+    # Mapea el puerto 8000 de tu máquina local (host) al puerto 8000 del contenedor.
+    # Esto te permite acceder a la aplicación desde tu navegador en: http://localhost:8000
+    ports:
+      - "8000:8000"
+
+    # ─── Volúmenes de Desarrollo (Sincronización en Tiempo Real) ───────────────
+    # Vincula tus carpetas locales al sistema de archivos del contenedor.
+    # Cualquier cambio que hagas en el código de tu PC se reflejará al instante en el contenedor.
+    volumes:
+      - ./backend:/workspace/backend
+      - ./frontend:/workspace/frontend
+
+    # ─── Comando de Desarrollo con Hot-Reload (DevOps Best Practice) ──────────
+    # Sobrescribimos el comando por defecto del Dockerfile para habilitar el "--reload".
+    # De esta manera, el Dockerfile queda listo y optimizado para producción (sin reload),
+    # mientras que con Docker Compose obtenemos recarga automática al editar archivos en local.
+    command: uvicorn backend.app.main:aplicacion --host 0.0.0.0 --port 8000 --reload --reload-dir /workspace/backend
+
+    # ─── Política de Reinicio ─────────────────────────────────────────────────
+    # Si el servidor se cae por algún error inesperado, Docker lo reiniciará 
+    # automáticamente, asegurando la alta disponibilidad del servicio.
+    restart: unless-stopped
+
+    # ─── Variables de Entorno ─────────────────────────────────────────────────
+    # Define las variables de entorno dentro del contenedor. El código Python
+    # puede leerlas directamente usando 'os.getenv()'.
+    environment:
+      - ENV=development
+      - PORT=8000
